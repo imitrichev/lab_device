@@ -72,6 +72,17 @@ TEST(DividerTest, ThrowsWhenNoInput) {
     EXPECT_THROW(d1.updateOutputs(), const char*);
 }
 
+// Проверка, что выдаст исключение если нет вых потоков
+TEST(DividerTest, ThrowsWhenNoOutputs) {
+    streamcounter = 0;
+    Divider d1(2);
+    auto s_in = std::make_shared<Stream>(++streamcounter);
+    s_in->setMassFlow(10.0);
+    d1.addInput(s_in);
+    
+    EXPECT_THROW(d1.updateOutputs(), const char*);
+}
+
 
 
 int main(int argc, char **argv) {
