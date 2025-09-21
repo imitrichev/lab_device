@@ -233,6 +233,14 @@ public:
     }
 };
 
+class Divider : public Device
+{
+public:
+    Divider(int outputs_count);
+    void updateOutputs() override;
+};
+
+
 void testTooManyOutputStreams(){
     streamcounter=0;
     
