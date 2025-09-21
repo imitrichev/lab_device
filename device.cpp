@@ -243,6 +243,17 @@ Divider::Divider(int outputs_count) {
     inputAmount = 1;
     outputAmount = outputs_count;
 }
+void Divider::updateOutputs() {
+    if (inputs.empty() || outputs.empty()) {
+        throw "Divider must have both input and outputs set before update";
+    }
+    double input_mass = inputs[0]->getMassFlow();
+    double output_mass = input_mass / outputs.size();
+
+    for (auto& output_stream : outputs) {
+        output_stream->setMassFlow(output_mass);
+    }
+}
 
 
 void testTooManyOutputStreams(){
