@@ -62,6 +62,17 @@ TEST(DividerTest, SingleOutput) {
     EXPECT_NEAR(s_out->getMassFlow(), 8.0, 0.01); // Должен остаться тем же
 }
 
+// Проверка, что выдаст исключение, если нет вх потока
+TEST(DividerTest, ThrowsWhenNoInput) {
+    streamcounter = 0;
+    Divider d1(2);
+    auto s_out = std::make_shared<Stream>(++streamcounter);
+    d1.addOutput(s_out);
+    
+    EXPECT_THROW(d1.updateOutputs(), const char*);
+}
+
+
 
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
