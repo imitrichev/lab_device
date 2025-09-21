@@ -233,6 +233,44 @@ public:
     }
 };
 
+/**
+* @class Divider
+* @brief Устройство, разделяющее один вх поток на N вых потоков с равным массовым расходом.
+*/
+class Divider : public Device
+{
+public:
+    /**
+    * @brief Создание нового делителя.
+    * @param outputs_count Число вых потоков.
+    */
+    Divider(int outputs_count);
+     /**
+    * @brief Обновляет массовый расход всех вых потоков.
+    * @details Разделение вх массового расхода поровну между всеми вых.
+    * @throw Выдает исключение при незаданных вх/вых.
+    */
+    void updateOutputs() override;
+};
+
+Divider::Divider(int outputs_count) {
+    inputAmount = 1;
+    outputAmount = outputs_count;
+}
+
+void Divider::updateOutputs() {
+    if (inputs.empty() || outputs.empty()) {
+        throw "Делитель должен иметь входные и выходные данные до обновления.";
+    }
+    double input_mass = inputs[0]->getMassFlow();
+    double output_mass = input_mass / outputs.size();
+
+    for (auto& output_stream : outputs) {
+        output_stream->setMassFlow(output_mass);
+    }
+}
+
+
 void testTooManyOutputStreams(){
     streamcounter=0;
     
