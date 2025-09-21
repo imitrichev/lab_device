@@ -239,6 +239,10 @@ public:
     Divider(int outputs_count);
     void updateOutputs() override;
 };
+Divider::Divider(int outputs_count) {
+    inputAmount = 1;
+    outputAmount = outputs_count;
+}
 
 
 void testTooManyOutputStreams(){
