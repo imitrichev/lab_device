@@ -83,7 +83,19 @@ TEST(DividerTest, ThrowsWhenNoOutputs) {
     EXPECT_THROW(d1.updateOutputs(), const char*);
 }
 
+// Проверка, что нельзя добавить больше 1 входа
+TEST(DividerTest, ThrowsWhenTooManyInputs) {
+    streamcounter = 0;
+    Divider d1(2); // Только 1 вход разрешен
 
+    auto s_in1 = std::make_shared<Stream>(++streamcounter);
+    auto s_in2 = std::make_shared<Stream>(++streamcounter); // Лишний вход
+    auto s_out = std::make_shared<Stream>(++streamcounter);
+
+    d1.addInput(s_in1);
+    
+    EXPECT_THROW(d1.addInput(s_in2), const char*);
+}
 
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
