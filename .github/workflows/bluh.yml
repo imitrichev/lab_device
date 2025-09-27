@@ -1,0 +1,84 @@
+name: C/C++ CI
+
+on:
+  push:
+    branches: [ "divider" ]
+  pull_request:
+    branches: [ "divider" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y g++ gcovr libgtest-dev
+        
+    - name: Calculate code coverage and tests
+      id: covr
+      run: |
+        g++ --coverage -g -O0 -fprofile-arcs -ftest-coverage device.cpp -lgtest -lpthread -o test_executable
+        
+        ls -la test_executable || echo "test_executable not found"
+        ls -la *.cpp || echo "No cpp files found"
+        
+        chmod +x ./test_executable
+        ./test_executable
+        
+        gcovr --xml coverage.cobertura.xml
+
+    - name: Code Coverage Report
+      uses: irongut/CodeCoverageSummary@v1.3.0
+      with:
+        filename: coverage.cobertura.xml
+        badge: true
+        fail_below_min: false
+        format: markdown
+        hide_branch_rate: false
+        hide_complexity: true
+        indicators: true
+        output: both
+        thresholds: '60 80'
+
+    - name: Add Coverage PR Comment
+      uses: marocchino/sticky-pull-request-comment@v2
+      if: github.event_name == 'pull_request'
+      with:
+        recreate: true
+        path: code-coverage-results.md
+    
+    - name: Get the coverage
+      id: get_coverage
+      run: |
+        cat code-coverage-results.md
+        COVVALUE="$(grep 'Summary' code-coverage-results.md | awk '{print $3}' | tr -d \*)"
+        echo "COVERAGE=$COVVALUE" >> $GITHUB_ENV
+        echo "Coverage: $COVVALUE"
+    
+    - name: Create the Badge
+      uses: schneegans/dynamic-badges-action@v1.0.0
+      with:
+        auth: ${{ secrets.GIST_SECRET }}
+        gistID: "0062b412a085249828efa9ad60c6d21e"
+        filename: lab_device_main.json
+        label: Test Coverage
+        message: ${{ env.COVERAGE }}
+        color: green
+
+
+    - name: Debug compilation
+      run: |
+        echo "=== Current directory ==="
+        pwd
+        echo "=== Files in directory ==="
+        ls -la
+        echo "=== Content of device.cpp (first 10 lines) ==="
+        head -10 device.cpp || echo "device.cpp not found"
+        echo "=== Attempting compilation ==="
+        g++ --coverage -g -O0 device.cpp -lgtest -lpthread -o test_executable
+        echo "=== Compilation result ==="
+        ls -la test_executable || echo "test_executable not created"
