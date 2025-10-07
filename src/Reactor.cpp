@@ -2,6 +2,8 @@
 #include <cmath>
 #include <sstream>
 
+using namespace std;
+
 Reactor::Reactor(double initialTemp, double initialPressure)
     : inputFlow(0.0), outputFlow1(0.0), outputFlow2(0.0),
     temperature(initialTemp), pressure(initialPressure),
@@ -14,7 +16,9 @@ void Reactor::setInputFlow(double flow) {
     inputFlow = flow;
 }
 
-double Reactor::getInputFlow() const { return inputFlow; }
+double Reactor::getInputFlow() const {
+    return inputFlow;
+}
 
 void Reactor::setDualOutputMode(bool enabled) {
     dualOutputMode = enabled;
@@ -22,12 +26,15 @@ void Reactor::setDualOutputMode(bool enabled) {
 }
 
 void Reactor::setSplitRatio(double ratio) {
-    if (ratio < 0.0 || ratio > 1.0)
-        throw std::invalid_argument("Коэффициент должен быть от 0.0 до 1.0");
+    if (ratio < 0.0 || ratio > 1.0) {
+        throw std::invalid_argument("Коэффициент разделения должен быть между 0.0 и 1.0");
+    }
     splitRatio = ratio;
 }
 
-bool Reactor::isDualOutputMode() const { return dualOutputMode; }
+bool Reactor::isDualOutputMode() const {
+    return dualOutputMode;
+}
 
 void Reactor::process() {
     if (dualOutputMode) {
@@ -41,24 +48,30 @@ void Reactor::process() {
 }
 
 void Reactor::getOutputFlows(double& flow1, double& flow2) const {
-    flow1 = outputFlow1; flow2 = outputFlow2;
+    flow1 = outputFlow1;
+    flow2 = outputFlow2;
 }
 
-double Reactor::getTotalOutputFlow() const { return outputFlow1 + outputFlow2; }
+double Reactor::getTotalOutputFlow() const {
+    return outputFlow1 + outputFlow2;
+}
 
 void Reactor::setTemperature(double temp) {
-    if (temp < 0 || temp > 500)
-        throw std::invalid_argument("Температура должна быть от 0 до 500°C");
+    if (temp < 0 || temp > 500) {
+        throw std::invalid_argument("Температура должна быть в диапазоне от 0 до 500°C");
+    }
     temperature = temp;
 }
 
 void Reactor::setPressure(double press) {
-    if (press < 0) throw std::invalid_argument("Давление не может быть отрицательным");
+    if (press < 0) {
+        throw std::invalid_argument("Давление не может быть отрицательным");
+    }
     pressure = press;
 }
 
 std::string Reactor::getStatus() const {
-    std::stringstream ss;
+    stringstream ss;
     ss << "Реактор: вход=" << inputFlow << "кг/ч, выход1=" << outputFlow1
         << "кг/ч, выход2=" << outputFlow2 << "кг/ч, темп=" << temperature
         << "°C, давл=" << pressure << "бар";
@@ -66,11 +79,16 @@ std::string Reactor::getStatus() const {
 }
 
 void Reactor::reset() {
-    inputFlow = outputFlow1 = outputFlow2 = 0.0;
-    temperature = 25.0; pressure = 1.0;
-    dualOutputMode = false; splitRatio = 0.5;
+    inputFlow = 0.0;
+    outputFlow1 = 0.0;
+    outputFlow2 = 0.0;
+    temperature = 25.0;
+    pressure = 1.0;
+    dualOutputMode = false;
+    splitRatio = 0.5;
 }
 
 bool Reactor::isSteadyState(double tolerance) const {
-    return std::abs(inputFlow - getTotalOutputFlow()) <= tolerance;
+    double totalOutput = getTotalOutputFlow();
+    return abs(inputFlow - totalOutput) <= tolerance;
 }
