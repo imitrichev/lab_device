@@ -1,0 +1,12 @@
+# Устанавливаем кодировку для текстовых файлов
+*.h text working-tree-encoding=UTF-8
+*.cpp text working-tree-encoding=UTF-8
+*.txt text working-tree-encoding=UTF-8
+*.md text working-tree-encoding=UTF-8
+
+# Для Windows явно указываем концы строк
+* text=auto eol=lf
+
+# Для бинарных файлов
+*.png binary
+*.jpg binary
