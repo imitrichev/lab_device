@@ -6,4 +6,4 @@ set(CMAKE_CXX_STANDARD 14)
 include_directories(include)
 
 add_executable(reactor_demo src/main.cpp src/Reactor.cpp)
-
+add_executable(reactor_tests tests/test_reactor.cpp src/Reactor.cpp)
